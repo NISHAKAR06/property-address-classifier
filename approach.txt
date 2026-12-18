@@ -1,0 +1,175 @@
+PROPERTY ADDRESS CLASSIFICATION - APPROACH & REPORT
+====================================================
+
+1. PROBLEM OVERVIEW
+-------------------
+Goal: Classify noisy real-world property address strings into one of five
+categories: [flat, houseorplot, landparcel, commercial unit, others].
+Dataset: train_dataset - train_dataset.csv.csv (10,032 rows, 0 nulls).
+
+Class Distribution (moderately imbalanced):
+  - flat:            3,464 (34.53%)
+  - houseorplot:     3,047 (30.37%)
+  - others:          1,297 (12.93%)
+  - commercial unit: 1,156 (11.52%)
+  - landparcel:      1,068 (10.65%)
+
+Primary Metric: Macro F1 Score (alongside Accuracy, Precision, Recall,
+and Confusion Matrix), since minority classes (~11-13%) matter equally.
+
+
+2. RAW-TEXT IRREGULARITY AUDIT & PREPROCESSING
+----------------------------------------------
+Inspecting the raw text before modeling revealed 231,343 non-ASCII character
+occurrences across 46 unique code points:
+  1. Zero-width format characters (U+200B, U+200C, U+200D): 54,246 occurrences,
+     often injected mid-word (e.g., "Sidd\u200bhivinayak"). Stripping them
+     directly (rather than replacing with spaces) rejoins split tokens.
+  2. Cyrillic & Greek homoglyphs: ~128k occurrences of lookalikes (a, o, i, e,
+     s, p, c, k, y, x, N, I, Z, B, M, T, K, C, H, O, E, J, S, P, A, U, X).
+     Standard NFKC normalization does NOT fold cross-script homoglyphs, so an
+     explicit confusable lookup table maps them to Latin ASCII.
+  3. Fullwidth digits (0-9): ~48k occurrences, folded via Unicode NFKC.
+  4. Encoding replacement characters (U+FFFD): 399 occurrences, often in runs
+     replacing lost multi-byte punctuation. Replaced with a space separator
+     so adjacent words do not merge.
+  5. Typographic punctuation (en-dash, smart quotes) and irregular spacing /
+     fused digit-word boundaries (e.g., "88/3village" -> "88/3 village").
+
+Result of normalization pipeline (src/preprocessing.py):
+  - Non-ASCII chars before cleaning: 231,343 (46 unique)
+  - Non-ASCII chars after cleaning:        0 (0 unique)
+  - Hidden duplicates uncovered: 0 raw duplicates -> 34 clean duplicates!
+
+
+3. FEATURE ENGINEERING
+----------------------
+- Word TF-IDF n-grams (1, 2), sublinear TF, max 45,000 features.
+- Character TF-IDF n-grams (char_wb, 3-5), sublinear TF, max 65,000 features
+  (resilient to mid-word spaces and OCR typos like "Maharasht ra" or "khassra").
+- Domain & structural features (DomainFeatureExtractor):
+  - Raw noise metadata (zero-width, homoglyph, fullwidth, U+FFFD counts,
+    non-ASCII ratio).
+  - Length, digit ratio, punctuation counts, PIN code & area-unit indicators.
+  - Real-estate keyword counts/presence/shares across all 5 categories, plus
+    leading-token cues (e.g., starts with "flat", "shop", "plot", "survey").
+  All vectorizers/scalers are fit strictly on the training split/fold only.
+
+
+4. MODELING EXPERIMENTS & VALIDATION RESULTS
+--------------------------------------------
+Validation strategy:
+  - 5-fold Stratified CV for all classical ML & LightGBM models.
+  - Shared 80/20 stratified validation split for apples-to-apples comparison
+    across linear models, LightGBM, PyTorch MLP, DistilBERT, and ensembling.
+
+Results on Shared 80/20 Stratified Validation Split (n = 2,007):
+  Model                                    Val Macro F1   Val Acc   5-Fold CV F1
+  ---------------------------------------  ------------   -------   ------------
+  ensemble_tfidf_linear_svc_distilbert_40     0.88508     0.89985        --
+  distilbert_finetuned                        0.87899     0.89387        --
+  pytorch_tfidf_mlp                           0.86929     0.88540        --
+  tfidf_logreg                                0.86258     0.87942      0.85460
+  tfidf_sgd_log                               0.86103     0.87992      0.85873
+  tfidf_linear_svc                            0.85834     0.87892      0.86492
+  lgbm_svd_domain                             0.85785     0.87544      0.84964
+
+Neural Network Learning Curve & Overfitting Analysis:
+  1. PyTorch TF-IDF MLP (18 epochs, AdamW, CosineAnnealingLR, Dropout=0.5,
+     label smoothing=0.05):
+     - Epoch 1:  Train Acc 0.7928 | Val Acc 0.8764 | Train Loss 0.7944 | Val Loss 0.6058
+     - Epoch 5:  Train Acc 0.9855 | Val Acc 0.8829 | Train Loss 0.3242 | Val Loss 0.6528
+     - Epoch 11: Best Val Macro F1 0.8693 (Val Acc 0.8854)
+     - Epoch 18: Train Acc 0.9973 | Val Acc 0.8834 | Train Loss 0.2880 | Val Loss 0.6732
+     Diagnosis: Clear mild overfitting after epoch 3 as training accuracy
+     approaches ~99.7% and validation loss rises slightly (0.606 -> 0.673),
+     even with strong dropout and weight decay. Early checkpointing at the best
+     validation Macro F1 mitigates this.
+     (Plot: reports/figures/nn_mlp_learning_curves.png)
+
+  2. Fine-tuned DistilBERT (5 epochs, AMP on RTX 4050, lr=3e-5, cosine warmup,
+     class-weighted CrossEntropyLoss, max_length=160):
+     - Epoch 1: Train Acc 0.6586 | Val Acc 0.8246 | Train Loss 0.9241 | Val Loss 0.5129 | F1 0.7960
+     - Epoch 2: Train Acc 0.8755 | Val Acc 0.8784 | Train Loss 0.3966 | Val Loss 0.3917 | F1 0.8660
+     - Epoch 3: Train Acc 0.9169 | Val Acc 0.8854 | Train Loss 0.2582 | Val Loss 0.4014 | F1 0.8689
+     - Epoch 4: Train Acc 0.9474 | Val Acc 0.8929 | Train Loss 0.1760 | Val Loss 0.4267 | F1 0.8787
+     - Epoch 5: Train Acc 0.9605 | Val Acc 0.8939 | Train Loss 0.1297 | Val Loss 0.4250 | F1 0.8790
+     Diagnosis: Validation loss reaches its minimum at epoch 2 (0.3917) and
+     drifts slightly upward while accuracy and Macro F1 continue climbing to
+     epoch 5 (0.8790), indicating mild confidence over-calibration in later
+     epochs typical of transformer fine-tuning. Blending with calibrated
+     LinearSVC corrects this and improves both Macro F1 and Accuracy.
+     (Plot: reports/figures/distilbert_learning_curves.png)
+
+
+5. FINAL MODEL SELECTION & CLASSIFICATION REPORT
+------------------------------------------------
+Selected model: ensemble_tfidf_linear_svc_distilbert_40
+  - 60% Calibrated LinearSVC (word + char_wb TF-IDF + domain features)
+  - 40% Fine-tuned DistilBERT (distilbert-base-uncased)
+
+Rationale:
+  Combining lexical n-gram precision (handles noisy/typo Indian real-estate
+  abbreviations) with contextual Transformer representations outperforms every
+  individual model on Macro F1 (+0.0061 vs DistilBERT, +0.0267 vs LinearSVC).
+
+Per-Class Performance (Validation Set, n = 2,007):
+  Class             Precision   Recall   F1-Score   Support
+  commercial unit      0.9457   0.9048     0.9248       231
+  flat                 0.9420   0.9380     0.9400       693
+  houseorplot          0.8947   0.9049     0.8998       610
+  landparcel           0.8848   0.7897     0.8346       214
+  others               0.7847   0.8726     0.8263       259
+  Accuracy:            0.8999
+  Macro Avg F1:        0.8851
+  Weighted Avg F1:     0.9001
+
+Confusion Matrix plot: reports/figures/confusion_matrix_best.png
+
+
+6. ERROR ANALYSIS & FUTURE IMPROVEMENTS
+---------------------------------------
+Total validation errors: 201 / 2,007 (10.01%).
+
+Top confusion pairs (True -> Predicted):
+  - landparcel  -> houseorplot : 32
+  - flat        -> houseorplot : 21
+  - houseorplot -> others      : 21
+  - flat        -> others      : 20
+  - houseorplot -> landparcel  : 18
+
+Key findings from high-confidence errors (reports/metrics/error_analysis.csv):
+  1. Overlapping vocabulary between `landparcel` and `houseorplot`: both use
+     "plot", "sqmtr", "mouza", "tehsil", "ward no". Typos like "khassra" or
+     mid-word splits like "la ndextent" further obscure land cues.
+  2. Likely label noise in raw annotations: e.g.,
+     - True=flat, Pred=houseorplot (0.987): "house no.58, star enclave..."
+     - True=houseorplot, Pred=flat (0.987): "flat no s 2, mig second floor..."
+     - True=others, Pred=flat (0.977): "flatno 275 w ing b 4th floor mumbai"
+  3. Catch-all `others` class absorbs ambiguous/short/placeholder strings.
+
+Future improvements:
+  - Dictionary-backed word re-segmentation for mid-word spaces ("la ndextent",
+    "Maharasht ra") and spelling normalization for Indian land terms ("khassra").
+  - Fine-tune an India-domain or stronger backbone (e.g., DeBERTa-v3-base or
+    MuRIL/XLM-RoBERTa) with temperature scaling for probability calibration.
+  - Run clean-label auditing / k-fold out-of-fold disagreement inspection to
+    flag likely mislabeled training rows.
+  - Deduplicate the 34 clean-text duplicates before CV splitting using
+    GroupKFold to guarantee zero near-duplicate overlap across folds.
+
+
+7. REPRODUCIBILITY & INFERENCE
+------------------------------
+Inference command:
+  python3 predict.py --input unseen_addresses.csv --output predictions.csv
+
+Input CSV columns:  id, property_address
+Output CSV columns: id, categories (preserving every input id in order)
+
+Training reproduction:
+  python3 -m src.eda
+  python3 -m src.train_classical
+  python3 -m src.train_nn
+  python3 -m src.evaluate
+

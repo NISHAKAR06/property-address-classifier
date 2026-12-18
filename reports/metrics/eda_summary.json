@@ -1,0 +1,68 @@
+{
+  "dataset_path": "train_dataset - train_dataset.csv.csv",
+  "num_rows": 10032,
+  "columns": [
+    "property_address",
+    "categories"
+  ],
+  "null_counts": {
+    "property_address": 0,
+    "categories": 0
+  },
+  "exact_duplicates": 0,
+  "duplicate_raw_addresses": 0,
+  "duplicate_clean_addresses": 34,
+  "class_distribution": {
+    "flat": 3464,
+    "houseorplot": 3047,
+    "others": 1297,
+    "commercial unit": 1156,
+    "landparcel": 1068
+  },
+  "class_percentages": {
+    "flat": 34.53,
+    "houseorplot": 30.37,
+    "others": 12.93,
+    "commercial unit": 11.52,
+    "landparcel": 10.65
+  },
+  "raw_length_quantiles": {
+    "0.0": 5.0,
+    "0.25": 97.0,
+    "0.5": 132.0,
+    "0.75": 172.0,
+    "0.95": 316.0,
+    "0.99": 512.6900000000005,
+    "1.0": 1035.0
+  },
+  "clean_length_quantiles": {
+    "0.0": 4.0,
+    "0.25": 97.0,
+    "0.5": 134.0,
+    "0.75": 176.0,
+    "0.95": 316.0,
+    "0.99": 502.6900000000005,
+    "1.0": 1002.0
+  },
+  "unique_non_ascii_before": 46,
+  "total_non_ascii_before": 231343,
+  "unique_non_ascii_after": 0,
+  "total_non_ascii_after": 0,
+  "unicode_categories_before": {
+    "Ll": 98126,
+    "Cf": 54246,
+    "Lu": 30045,
+    "Nd": 48255,
+    "Pi": 91,
+    "Pf": 86,
+    "Pd": 95,
+    "So": 399
+  },
+  "noise_buckets": {
+    "Cyrillic/Greek homoglyphs": 128171,
+    "Zero-width / format chars (Cf)": 54246,
+    "Fullwidth digits (0-9)": 48255,
+    "Replacement char (U+FFFD)": 399,
+    "Smart quotes & dashes": 272
+  }
+}

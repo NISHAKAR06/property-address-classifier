@@ -1,0 +1,8 @@
+model,val_macro_f1,val_weighted_f1,val_accuracy,val_precision,val_recall,cv_5fold_macro_f1
+ensemble_tfidf_linear_svc_distilbert_40,0.88508,0.9001,0.89985,0.89038,0.88199,
+distilbert_finetuned,0.87899,0.89478,0.89387,0.8766,0.88302,
+pytorch_tfidf_mlp,0.86929,0.88551,0.8854,0.87475,0.86688,
+tfidf_logreg,0.86258,0.88031,0.87942,0.8641,0.86494,0.8546
+tfidf_sgd_log,0.86103,0.88029,0.87992,0.86733,0.85845,0.85873
+tfidf_linear_svc,0.85834,0.87845,0.87892,0.8736,0.84858,0.86492
+lgbm_svd_domain,0.85785,0.87583,0.87544,0.86703,0.85351,0.84964

@@ -1,0 +1,77 @@
+{
+  "classes": [
+    "commercial unit",
+    "flat",
+    "houseorplot",
+    "landparcel",
+    "others"
+  ],
+  "cv_5fold": {
+    "tfidf_logreg": {
+      "macro_f1": 0.8546003600608285,
+      "weighted_f1": 0.8741988391944099,
+      "accuracy": 0.8728070175438597,
+      "macro_precision": 0.8499468420331462,
+      "macro_recall": 0.8616171073544481,
+      "cv_time_sec": 49.45
+    },
+    "tfidf_linear_svc": {
+      "macro_f1": 0.8649225558017516,
+      "weighted_f1": 0.8829172962938785,
+      "accuracy": 0.8827751196172249,
+      "macro_precision": 0.8722040398114087,
+      "macro_recall": 0.8594433309593118,
+      "cv_time_sec": 83.6
+    },
+    "tfidf_sgd_log": {
+      "macro_f1": 0.8587262584349569,
+      "weighted_f1": 0.8781177485963882,
+      "accuracy": 0.8773923444976076,
+      "macro_precision": 0.8583819027183578,
+      "macro_recall": 0.8603893718470624,
+      "cv_time_sec": 3.86
+    },
+    "lgbm_svd_domain": {
+      "macro_f1": 0.8496438697931286,
+      "weighted_f1": 0.8686491592064131,
+      "accuracy": 0.8680223285486444,
+      "macro_precision": 0.8537290256986495,
+      "macro_recall": 0.847437253345119,
+      "cv_time_sec": 143.9
+    }
+  },
+  "val_80_20": {
+    "tfidf_logreg": {
+      "macro_f1": 0.8625834539216883,
+      "weighted_f1": 0.8803116644325677,
+      "accuracy": 0.8794220229197808,
+      "macro_precision": 0.8641025244764563,
+      "macro_recall": 0.8649364704183151,
+      "train_val_time_sec": 10.34
+    },
+    "tfidf_linear_svc": {
+      "macro_f1": 0.8583401792751036,
+      "weighted_f1": 0.8784530282599894,
+      "accuracy": 0.8789237668161435,
+      "macro_precision": 0.8736021206712499,
+      "macro_recall": 0.848579845815942,
+      "train_val_time_sec": 15.05
+    },
+    "tfidf_sgd_log": {
+      "macro_f1": 0.8610254286103313,
+      "weighted_f1": 0.8802894592667486,
+      "accuracy": 0.8799202790234181,
+      "macro_precision": 0.8673344223120703,
+      "macro_recall": 0.8584469769792277,
+      "train_val_time_sec": 0.92
+    },
+    "lgbm_svd_domain": {
+      "macro_f1": 0.8578473413309397,
+      "weighted_f1": 0.8758251986013535,
+      "accuracy": 0.8754359740906826,
+      "macro_precision": 0.8670315673700992,
+      "macro_recall": 0.8535068079207807,
+      "train_val_time_sec": 29.21
+    }
+  }
+}

@@ -1,0 +1,14 @@
+Best Model: ensemble_tfidf_linear_svc_distilbert_40
+
+                 precision    recall  f1-score   support
+
+commercial unit     0.9457    0.9048    0.9248       231
+           flat     0.9420    0.9380    0.9400       693
+    houseorplot     0.8947    0.9049    0.8998       610
+     landparcel     0.8848    0.7897    0.8346       214
+         others     0.7847    0.8726    0.8263       259
+
+       accuracy                         0.8999      2007
+      macro avg     0.8904    0.8820    0.8851      2007
+   weighted avg     0.9017    0.8999    0.9001      2007
+

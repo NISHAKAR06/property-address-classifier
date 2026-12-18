@@ -1,0 +1,26 @@
+Best Model: ensemble_tfidf_linear_svc_distilbert_40
+Validation Samples: 2007 | Misclassified: 201 (10.01%)
+
+Top Confusion Pairs (True -> Predicted):
+  landparcel       -> houseorplot     : 32
+  flat             -> houseorplot     : 21
+  houseorplot      -> others          : 21
+  flat             -> others          : 20
+  houseorplot      -> landparcel      : 18
+  others           -> flat            : 16
+  houseorplot      -> flat            : 15
+  landparcel       -> others          : 11
+  commercial unit  -> others          : 10
+  commercial unit  -> flat            : 8
+
+Top 10 Highest-Confidence Errors:
+  [flat -> houseorplot | conf=0.987] house no.58 , star enclave , sec-3 , rajpura house no. 58 , st ar enclave , sec-3 , rajpura house no.58 , starenclave , sec-3 , rajpura near
+  [houseorplot -> flat | conf=0.987] flat no s 2 , mig second floor , with roof righ ts , plot no 872 , shakti khand 4 , indirapuram , ghaziabad , uttar pradesh , india , 201014
+  [others -> houseorplot | conf=0.983] plot size- 157 sqmtr , s nomeghwalo kabass , jhagadwasward no 25 nagaur 341001 rajasthan
+  [flat -> houseorplot | conf=0.982] plot no. 05 (as per plan) , shreegaurav co. operative housing socie ty limited , near panig ate darwaza , panigate road , pan igate , vadoda
+  [others -> flat | conf=0.977] flatno 275 w ing b 4th floor mumbai
+  [others -> houseorplot | conf=0.976] plot , ward no 14 , berasia , bhopal , bhopal , madhya pradesh , 463106
+  [landparcel -> houseorplot | conf=0.973] plot ov er arazi no , 445 mauza gram , gohri pargana soraon , tehsil soraonprayagraj , prayagraj , allahab ad , uttar pradesh , india , 2 12
+  [commercial unit -> houseorplot | conf=0.964] plot no. f - 95 , (s/r) block f , ward no. 18 pargana & dist gwalior shatabdipuram , abhasiya yojna face -1 nearroyal kids world school
+  [landparcel -> houseorplot | conf=0.963] la ndextent 1336 sqmtr , s noresy no 93/9a1 , villagekeezhlkulam b , taluka killiyoordist rict kanyakumari , house ind no 5/89/10 kanyakumar
+  [landparcel -> houseorplot | conf=0.956] plot on , khassra110/1/2/5/2 , phno : -52 , mouza umri , ward no 02 arjunward , site vikaskhandsohawal , tehsil raghuraznagar satna 485001 m

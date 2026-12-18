@@ -1,0 +1,23 @@
+{
+  "winner_name": "ensemble_tfidf_linear_svc_distilbert_40",
+  "model_type": "ensemble",
+  "classes": [
+    "commercial unit",
+    "flat",
+    "houseorplot",
+    "landparcel",
+    "others"
+  ],
+  "weights": {
+    "distilbert_finetuned": 0.4,
+    "tfidf_linear_svc": 0.6
+  },
+  "val_metrics": {
+    "macro_f1": 0.88508,
+    "weighted_f1": 0.9001,
+    "accuracy": 0.89985,
+    "macro_precision": 0.89038,
+    "macro_recall": 0.88199
+  },
+  "best_linear_name": "tfidf_linear_svc"
+}

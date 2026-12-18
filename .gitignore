@@ -1,0 +1,19 @@
+# Environments
+.venv/
+.notebook/
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+
+# Archives / temp
+*.zip
+*.tar.gz
+*.log
+tmp/
+temp_preds*.csv
+
+# OS
+.DS_Store
+Thumbs.db
+
